@@ -199,6 +199,9 @@ describe("NumberGuessPage", () => {
 
   describe("Game Guessing", () => {
     it("should submit a guess and update game state", async () => {
+      // Pin the secret number to the minimum so the guess of 50 never wins and
+      // unmounts the input (a 1-in-100 chance otherwise).
+      const randomSpy = jest.spyOn(Math, "random").mockReturnValue(0);
       const user = userEvent.setup();
       render(<NumberGuessPage />);
 
@@ -212,6 +215,7 @@ describe("NumberGuessPage", () => {
 
       // Input should be cleared after submission
       expect(guessInput).toHaveValue(null);
+      randomSpy.mockRestore();
     });
 
     it("should display higher hint when guess is too low", async () => {

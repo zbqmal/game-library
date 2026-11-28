@@ -125,6 +125,23 @@ A timing challenge where you must stop the timer at exactly 47.0 seconds!
 - Immediate feedback showing your exact time
 - Simple, focused gameplay
 
+### Lucky Patch
+
+Find the one four-leaf clover hidden in a meadow of three-leaf clovers.
+
+**How to Play**:
+
+1. Press Start. The background music and the timer start together
+2. Hundreds of three-leaf clovers (400–900) fill the meadow, with exactly one four-leaf clover among them
+3. Tap the four-leaf clover to stop the timer. Your time is your score
+4. Tap any other clover and the round is over. You only get one try
+
+**Features**:
+
+- Canvas-rendered meadow that fills any screen size
+- Best time saved in the browser
+- Seamlessly looping background music with a mute button
+
 ## Features
 
 - 🎮 Multiple fun mini-games

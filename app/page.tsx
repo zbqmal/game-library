@@ -68,6 +68,10 @@ export default function Home() {
         title: texts.game47Title,
         description: texts.game47Description,
       },
+      "lucky-patch": {
+        title: texts.luckyPatchTitle,
+        description: texts.luckyPatchDescription,
+      },
     } as const;
 
     const tagKeyMap: Record<string, string> = {
