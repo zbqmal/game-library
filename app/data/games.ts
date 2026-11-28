@@ -54,4 +54,15 @@ export const games: Game[] = [
     hasScoreboard: false,
     route: "/games/47",
   },
+  {
+    id: "5",
+    title: "Lucky Patch",
+    slug: "lucky-patch",
+    description:
+      "Find the one four-leaf clover hidden in a meadow of three-leaf clovers. You only get one tap!",
+    thumbnail: "/images/games/lucky-patch.png",
+    tags: ["puzzle", "quick", "single-player"],
+    hasScoreboard: false,
+    route: "/games/lucky-patch",
+  },
 ];

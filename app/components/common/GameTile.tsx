@@ -32,6 +32,10 @@ export default function GameTile({ game }: GameTileProps) {
       description: "treasureGameDescription",
     },
     "47": { title: "game47Title", description: "game47Description" },
+    "lucky-patch": {
+      title: "luckyPatchTitle",
+      description: "luckyPatchDescription",
+    },
   };
 
   const tagKeyMap: Record<string, keyof TextMapping> = {
