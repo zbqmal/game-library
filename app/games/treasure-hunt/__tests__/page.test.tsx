@@ -707,4 +707,46 @@ describe("TreasureHuntPage", () => {
       expect(usernameInput.value).toBe("TestUser");
     });
   });
+
+  describe("Player count and grid size changed in any order", () => {
+    const getGridButtons = () =>
+      screen
+        .getAllByRole("button")
+        .filter((btn) => btn.textContent?.includes("×"));
+
+    it("enables start after typing 5 players on 3x3 then switching to 4x4", () => {
+      render(<TreasureHuntPage />);
+
+      fireEvent.click(getGridButtons()[0]); // 3x3
+      fireEvent.change(screen.getByRole("spinbutton"), {
+        target: { value: "5" },
+      });
+      expect(screen.getByText("Start Game")).toBeDisabled();
+
+      fireEvent.click(getGridButtons()[1]); // 4x4
+
+      expect(screen.getByText("Start Game")).not.toBeDisabled();
+      expect(screen.getAllByPlaceholderText(/Player \d/)).toHaveLength(5);
+    });
+
+    it("starts a game with the right players after switching back to a valid count", () => {
+      render(<TreasureHuntPage />);
+
+      fireEvent.click(getGridButtons()[1]); // 4x4
+      fireEvent.change(screen.getByRole("spinbutton"), {
+        target: { value: "6" },
+      });
+      fireEvent.click(getGridButtons()[0]); // 3x3: 6 players is too many
+      expect(screen.getByText("Start Game")).toBeDisabled();
+
+      fireEvent.change(screen.getByRole("spinbutton"), {
+        target: { value: "3" },
+      });
+      expect(screen.getAllByPlaceholderText(/Player \d/)).toHaveLength(3);
+
+      fireEvent.click(screen.getByText("Start Game"));
+      expect(screen.getByText(/Players:/).parentElement).toHaveTextContent("3");
+    });
+  });
 });
+

@@ -6,6 +6,8 @@ import {
   GameConfig,
   DEFAULT_CONFIG,
   SAFE_LIMITS,
+  parseWholeNumber,
+  parseConfigInputs,
 } from "../gameLogic";
 
 describe("gameLogic - Up and Down Game", () => {
@@ -356,6 +358,58 @@ describe("gameLogic - Up and Down Game", () => {
       expect(SAFE_LIMITS.maxAttempts).toBeGreaterThan(
         DEFAULT_CONFIG.maxAttempts,
       );
+    });
+  });
+
+  describe("parseWholeNumber", () => {
+    it("parses plain digits", () => {
+      expect(parseWholeNumber("42")).toBe(42);
+      expect(parseWholeNumber(" 7 ")).toBe(7);
+    });
+
+    it("rejects empty, decimal and signed input", () => {
+      expect(parseWholeNumber("")).toBeNaN();
+      expect(parseWholeNumber("50.7")).toBeNaN();
+      expect(parseWholeNumber("-3")).toBeNaN();
+      expect(parseWholeNumber("1e3")).toBeNaN();
+    });
+  });
+
+  describe("parseConfigInputs", () => {
+    it("returns the config when every field is valid", () => {
+      expect(parseConfigInputs("25", "75", "3")).toEqual({
+        config: { minNumber: 25, maxNumber: 75, maxAttempts: 3 },
+        errors: { minNumber: false, maxNumber: false, maxAttempts: false },
+      });
+    });
+
+    it("flags a maximum that is not above the minimum", () => {
+      const { config, errors } = parseConfigInputs("50", "20", "5");
+      expect(config).toBeNull();
+      expect(errors).toEqual({
+        minNumber: false,
+        maxNumber: true,
+        maxAttempts: false,
+      });
+    });
+
+    it("flags each out-of-range or empty field", () => {
+      const { config, errors } = parseConfigInputs("0", "", "101");
+      expect(config).toBeNull();
+      expect(errors).toEqual({
+        minNumber: true,
+        maxNumber: true,
+        maxAttempts: true,
+      });
+    });
+
+    it("accepts the safe limits", () => {
+      const { config } = parseConfigInputs(
+        String(SAFE_LIMITS.maxNumber - 1),
+        String(SAFE_LIMITS.maxNumber),
+        String(SAFE_LIMITS.maxAttempts),
+      );
+      expect(config).not.toBeNull();
     });
   });
 });

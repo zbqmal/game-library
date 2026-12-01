@@ -848,4 +848,56 @@ describe("NumberGuessPage", () => {
       expect(guessInput).toHaveFocus();
     });
   });
+
+  describe("Configuration matches what is shown", () => {
+    it("blocks start and shows an error when max is not above min", () => {
+      render(<NumberGuessPage />);
+
+      const minInput = screen.getByLabelText(/Minimum Number/);
+      const maxInput = screen.getByLabelText(/Maximum Number/);
+      fireEvent.change(minInput, { target: { value: "50" } });
+      fireEvent.change(maxInput, { target: { value: "20" } });
+
+      expect(screen.getByRole("button", { name: /Start Game/ })).toBeDisabled();
+      expect(
+        screen.getByText("Enter a whole number from 51 to 10000."),
+      ).toBeInTheDocument();
+    });
+
+    it("starts with the values on screen after fixing an invalid field", async () => {
+      const user = userEvent.setup();
+      render(<NumberGuessPage />);
+
+      const minInput = screen.getByLabelText(/Minimum Number/);
+      const maxInput = screen.getByLabelText(/Maximum Number/);
+      fireEvent.change(minInput, { target: { value: "50" } });
+      fireEvent.change(maxInput, { target: { value: "20" } });
+      fireEvent.change(minInput, { target: { value: "5" } });
+
+      await user.click(screen.getByRole("button", { name: /Start Game/ }));
+
+      expect(screen.getByText(/5 - 20/)).toBeInTheDocument();
+    });
+  });
+
+  describe("Out-of-range guess", () => {
+    it("keeps the input and explains the allowed range", async () => {
+      const user = userEvent.setup();
+      render(<NumberGuessPage />);
+      await user.click(screen.getByRole("button", { name: /Start Game/ }));
+
+      const guessInput = screen.getByLabelText(
+        /Enter your guess/,
+      ) as HTMLInputElement;
+      fireEvent.change(guessInput, { target: { value: "500" } });
+      fireEvent.submit(guessInput.closest("form")!);
+
+      expect(
+        screen.getByText("Enter a whole number from 1 to 100."),
+      ).toBeInTheDocument();
+      expect(guessInput.value).toBe("500");
+      expect(screen.getByText(/Make your first guess!/)).toBeInTheDocument();
+    });
+  });
 });
+
