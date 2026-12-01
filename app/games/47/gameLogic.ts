@@ -76,10 +76,19 @@ export function stopTimer(state: GameState): GameState {
     return state;
   }
 
+  // Measure at the moment of the stop. `currentTime` is only refreshed once
+  // per animation frame (and not at all while the tab is in the background),
+  // so it can lag behind the real elapsed time.
+  const finalTime =
+    state.startTime === null
+      ? state.currentTime
+      : (Date.now() - state.startTime) / 1000;
+
   return {
     ...state,
+    currentTime: finalTime,
     gameStatus: 'stopped',
-    finalTime: state.currentTime,
+    finalTime,
   };
 }
 
@@ -97,6 +106,7 @@ export function formatDifference(difference: number): string {
 }
 
 export function isExactMatch(finalTime: number, difficulty: Difficulty): boolean {
-  // Check if the time is exactly at target (within floating point precision)
-  return Math.abs(finalTime - getTargetTime(difficulty)) < 0.01;
+  // A stop is perfect when the time shown to the player (2 decimals) equals
+  // the target, so a "Perfect" result never displays e.g. 46.99.
+  return formatTime(finalTime) === formatTime(getTargetTime(difficulty));
 }
