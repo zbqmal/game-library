@@ -19,6 +19,10 @@ import {
 import { useGameLibraryTranslations } from "@/app/translation-engine";
 import { interpolate } from "@/app/lib/utils";
 
+// The fade starts after FADE_OUT_DURATION; keep it short so the timer is
+// actually gone at about the 3 seconds the hint promises.
+const FADE_TRANSITION_MS = 500;
+
 export default function FortySevenPage() {
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const [gameState, setGameState] = useState<GameState>(initializeGame());
@@ -66,11 +70,11 @@ export default function FortySevenPage() {
   }, [gameState.gameStatus, gameState.timerVisible]);
 
   const handleStart = () => {
-    setGameState(startTimer(gameState));
+    setGameState((prevState) => startTimer(prevState));
   };
 
   const handleStop = () => {
-    setGameState(stopTimer(gameState));
+    setGameState((prevState) => stopTimer(prevState));
   };
 
   const handleReset = () => {
@@ -190,7 +194,7 @@ export default function FortySevenPage() {
               gameState.timerVisible ? "opacity-100" : "opacity-0"
             }`}
             style={{
-              transitionDuration: "3000ms",
+              transitionDuration: `${FADE_TRANSITION_MS}ms`,
             }}
           >
             <div className="text-7xl font-bold text-purple-600 mb-2">

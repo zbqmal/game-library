@@ -227,8 +227,26 @@ describe("gameLogic - 47 Game", () => {
       const stoppedState = stopTimer(runningState);
 
       expect(stoppedState.gameStatus).toBe("stopped");
-      expect(stoppedState.finalTime).toBe(10.5);
-      expect(stoppedState.currentTime).toBe(10.5);
+      expect(stoppedState.finalTime).toBeGreaterThanOrEqual(9.9);
+      expect(stoppedState.finalTime).toBeLessThanOrEqual(10.1);
+      expect(stoppedState.currentTime).toBe(stoppedState.finalTime);
+    });
+
+    it("should measure elapsed time at the stop, not use a stale currentTime", () => {
+      const runningState: GameState = {
+        startTime: Date.now() - 47000,
+        // Last animation frame ran long ago (e.g. tab was in the background)
+        currentTime: 30,
+        gameStatus: "running",
+        finalTime: null,
+        timerVisible: false,
+        difficulty: "EASY",
+      };
+
+      const stoppedState = stopTimer(runningState);
+
+      expect(stoppedState.finalTime).toBeGreaterThanOrEqual(46.9);
+      expect(stoppedState.finalTime).toBeLessThanOrEqual(47.1);
     });
 
     it("should not change state if not running", () => {
@@ -357,8 +375,8 @@ describe("gameLogic - 47 Game", () => {
     });
 
     it("should return true for values very close to 47.0 with EASY", () => {
-      expect(isExactMatch(47.005, 'EASY')).toBe(true);
-      expect(isExactMatch(46.995, 'EASY')).toBe(true);
+      expect(isExactMatch(47.004, 'EASY')).toBe(true);
+      expect(isExactMatch(46.996, 'EASY')).toBe(true);
     });
 
     it("should return false for values outside tolerance with EASY", () => {
@@ -368,12 +386,12 @@ describe("gameLogic - 47 Game", () => {
 
     it("should return true for exact match with MEDIUM difficulty", () => {
       expect(isExactMatch(107.0, 'MEDIUM')).toBe(true);
-      expect(isExactMatch(107.005, 'MEDIUM')).toBe(true);
+      expect(isExactMatch(107.004, 'MEDIUM')).toBe(true);
     });
 
     it("should return true for exact match with HARD difficulty", () => {
       expect(isExactMatch(167.0, 'HARD')).toBe(true);
-      expect(isExactMatch(167.005, 'HARD')).toBe(true);
+      expect(isExactMatch(167.004, 'HARD')).toBe(true);
     });
 
     it("should return false for significantly different values", () => {
@@ -382,10 +400,11 @@ describe("gameLogic - 47 Game", () => {
     });
 
     it("should handle edge cases near boundaries", () => {
-      expect(isExactMatch(47.009, 'EASY')).toBe(true); // Just within 0.01
-      expect(isExactMatch(47.011, 'EASY')).toBe(false); // Just outside 0.01
-      expect(isExactMatch(46.991, 'EASY')).toBe(true); // Just within 0.01
-      expect(isExactMatch(46.989, 'EASY')).toBe(false); // Just outside 0.01
+      // Perfect only when the displayed time (2 decimals) is the target
+      expect(isExactMatch(47.004, 'EASY')).toBe(true); // shows 47.00
+      expect(isExactMatch(47.009, 'EASY')).toBe(false); // shows 47.01
+      expect(isExactMatch(46.996, 'EASY')).toBe(true); // shows 47.00
+      expect(isExactMatch(46.991, 'EASY')).toBe(false); // shows 46.99
     });
   });
 
