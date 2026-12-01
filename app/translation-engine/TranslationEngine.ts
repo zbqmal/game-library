@@ -87,6 +87,7 @@ class TranslationEngine {
       upDownHigherHint: "Think Higher!",
       upDownLowerHint: "Think Lower!",
       upDownFirstGuess: "Make your first guess!",
+      upDownNumberRangeError: "Enter a whole number from {{min}} to {{max}}.",
       upDownLongDescription:
         "A configurable number guessing game! Set your own difficulty by choosing the number range and attempts before starting. Default: guess between {{min}} and {{max}} in {{attempts}} attempts.",
       rpsPageDescription:
@@ -360,6 +361,7 @@ class TranslationEngine {
       upDownHigherHint: "¡Más alto!",
       upDownLowerHint: "¡Más bajo!",
       upDownFirstGuess: "¡Haz tu primer intento!",
+      upDownNumberRangeError: "Ingresa un número entero entre {{min}} y {{max}}.",
       upDownLongDescription:
         "¡Un juego de adivinanza configurable! Ajusta la dificultad eligiendo el rango de números y los intentos antes de empezar. Por defecto: adivina entre {{min}} y {{max}} en {{attempts}} intentos.",
       rpsPageDescription:
@@ -647,6 +649,7 @@ class TranslationEngine {
       upDownHigherHint: "더 높게!",
       upDownLowerHint: "더 낮게!",
       upDownFirstGuess: "첫 번째 추측을 해보세요!",
+      upDownNumberRangeError: "{{min}}부터 {{max}} 사이의 정수를 입력하세요.",
       upDownLongDescription:
         "숫자 맞추기 게임! 범위와 시도 횟수를 설정해 난이도를 조절하세요. 기본값: {{min}}부터 {{max}}까지 {{attempts}}번 안에 맞추기.",
       rpsPageDescription:

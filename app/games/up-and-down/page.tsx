@@ -11,13 +11,24 @@ import {
   DEFAULT_CONFIG,
   GameConfig,
   SAFE_LIMITS,
+  parseConfigInputs,
+  parseWholeNumber,
 } from "./gameLogic";
+
+const errorTextClass = "mt-1 text-sm text-red-600";
+const inputClass = (hasError: boolean) =>
+  `w-full px-4 py-3 border-2 rounded-lg focus:outline-none text-lg text-center font-semibold text-black ${
+    hasError
+      ? "border-red-400 focus:border-red-500"
+      : "border-purple-300 focus:border-purple-500"
+  }`;
 
 export default function NumberGuessPage() {
   const [isConfiguring, setIsConfiguring] = useState(true);
   const [config, setConfig] = useState<GameConfig>(DEFAULT_CONFIG);
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [inputValue, setInputValue] = useState("");
+  const [guessError, setGuessError] = useState("");
   const { texts } = useGameLibraryTranslations();
   const [minNumberInput, setMinNumberInput] = useState(
     String(DEFAULT_CONFIG.minNumber),
@@ -29,8 +40,21 @@ export default function NumberGuessPage() {
     String(DEFAULT_CONFIG.maxAttempts),
   );
 
+  // Validate what the player actually typed, so the game never starts with
+  // values that differ from the ones on screen.
+  const { config: parsedConfig, errors: configErrors } = parseConfigInputs(
+    minNumberInput,
+    maxNumberInput,
+    maxAttemptsInput,
+  );
+  const parsedMin = parseWholeNumber(minNumberInput);
+  const lowestMax = configErrors.minNumber ? 2 : parsedMin + 1;
+
   const handleStartGame = () => {
-    setGameState(initializeGame(config));
+    if (!parsedConfig) return;
+    setConfig(parsedConfig);
+    setGameState(initializeGame(parsedConfig));
+    setGuessError("");
     setIsConfiguring(false);
   };
 
@@ -38,21 +62,36 @@ export default function NumberGuessPage() {
     e.preventDefault();
     if (!gameState) return;
 
-    const guess = parseInt(inputValue, 10);
+    if (inputValue.trim() === "") return;
 
-    if (isNaN(guess)) {
+    const guess = parseWholeNumber(inputValue);
+
+    if (
+      isNaN(guess) ||
+      guess < config.minNumber ||
+      guess > config.maxNumber
+    ) {
+      // Keep the input so the player can fix it, and say why it was rejected
+      setGuessError(
+        interpolate(texts.upDownNumberRangeError, {
+          min: config.minNumber,
+          max: config.maxNumber,
+        }),
+      );
       return;
     }
 
     const newState = processGuess(gameState, guess, config);
     setGameState(newState);
     setInputValue("");
+    setGuessError("");
   };
 
   const handleReset = () => {
     setIsConfiguring(true);
     setGameState(null);
     setInputValue("");
+    setGuessError("");
   };
 
   const getMessage = () => {
@@ -153,23 +192,21 @@ export default function NumberGuessPage() {
                   id="min-number"
                   type="number"
                   value={minNumberInput}
-                  onChange={(e) => {
-                    setMinNumberInput(e.target.value);
-                    const value = parseInt(e.target.value, 10);
-                    if (
-                      !isNaN(value) &&
-                      value >= 1 &&
-                      value < config.maxNumber &&
-                      value <= SAFE_LIMITS.maxNumber - 1
-                    ) {
-                      setConfig({ ...config, minNumber: value });
-                    }
-                  }}
+                  onChange={(e) => setMinNumberInput(e.target.value)}
                   min={1}
                   max={SAFE_LIMITS.maxNumber - 1}
-                  className="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-lg text-center font-semibold text-black"
+                  aria-invalid={configErrors.minNumber}
+                  className={inputClass(configErrors.minNumber)}
                   placeholder="1"
                 />
+                {configErrors.minNumber && (
+                  <p className={errorTextClass}>
+                    {interpolate(texts.upDownNumberRangeError, {
+                      min: 1,
+                      max: SAFE_LIMITS.maxNumber - 1,
+                    })}
+                  </p>
+                )}
               </div>
 
               {/* Max Number Input */}
@@ -179,7 +216,7 @@ export default function NumberGuessPage() {
                   className="block text-sm font-semibold text-gray-900 mb-2"
                 >
                   {interpolate(texts.upDownMaxLabel, {
-                    min: config.minNumber + 1,
+                    min: lowestMax,
                     max: SAFE_LIMITS.maxNumber,
                   })}
                 </label>
@@ -187,22 +224,21 @@ export default function NumberGuessPage() {
                   id="max-number"
                   type="number"
                   value={maxNumberInput}
-                  onChange={(e) => {
-                    setMaxNumberInput(e.target.value);
-                    const value = parseInt(e.target.value, 10);
-                    if (
-                      !isNaN(value) &&
-                      value > config.minNumber &&
-                      value <= SAFE_LIMITS.maxNumber
-                    ) {
-                      setConfig({ ...config, maxNumber: value });
-                    }
-                  }}
-                  min={config.minNumber + 1}
+                  onChange={(e) => setMaxNumberInput(e.target.value)}
+                  min={lowestMax}
                   max={SAFE_LIMITS.maxNumber}
-                  className="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-lg text-center font-semibold text-black"
+                  aria-invalid={configErrors.maxNumber}
+                  className={inputClass(configErrors.maxNumber)}
                   placeholder="100"
                 />
+                {configErrors.maxNumber && (
+                  <p className={errorTextClass}>
+                    {interpolate(texts.upDownNumberRangeError, {
+                      min: lowestMax,
+                      max: SAFE_LIMITS.maxNumber,
+                    })}
+                  </p>
+                )}
               </div>
 
               {/* Max Attempts Input */}
@@ -219,29 +255,33 @@ export default function NumberGuessPage() {
                   id="max-attempts"
                   type="number"
                   value={maxAttemptsInput}
-                  onChange={(e) => {
-                    setMaxAttemptsInput(e.target.value);
-                    const value = parseInt(e.target.value, 10);
-                    if (
-                      !isNaN(value) &&
-                      value >= 1 &&
-                      value <= SAFE_LIMITS.maxAttempts
-                    ) {
-                      setConfig({ ...config, maxAttempts: value });
-                    }
-                  }}
+                  onChange={(e) => setMaxAttemptsInput(e.target.value)}
                   min={1}
                   max={SAFE_LIMITS.maxAttempts}
-                  className="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-lg text-center font-semibold text-black"
+                  aria-invalid={configErrors.maxAttempts}
+                  className={inputClass(configErrors.maxAttempts)}
                   placeholder="5"
                 />
+                {configErrors.maxAttempts && (
+                  <p className={errorTextClass}>
+                    {interpolate(texts.upDownNumberRangeError, {
+                      min: 1,
+                      max: SAFE_LIMITS.maxAttempts,
+                    })}
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Start Game Button */}
             <button
               onClick={handleStartGame}
-              className="w-full mt-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold text-lg"
+              disabled={!parsedConfig}
+              className={`w-full mt-6 py-3 rounded-lg transition-colors font-semibold text-lg ${
+                parsedConfig
+                  ? "bg-purple-600 text-white hover:bg-purple-700"
+                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+              }`}
             >
               {texts.upDownStartGame}
             </button>
@@ -291,14 +331,23 @@ export default function NumberGuessPage() {
                   id="guess-input"
                   type="number"
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
+                  onChange={(e) => {
+                    setInputValue(e.target.value);
+                    setGuessError("");
+                  }}
                   min={config.minNumber}
                   max={config.maxNumber}
                   className="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-lg text-center font-semibold text-black"
                   placeholder={`${config.minNumber} - ${config.maxNumber}`}
                   autoFocus
                   required
+                  aria-invalid={guessError !== ""}
                 />
+                {guessError && (
+                  <p className={errorTextClass} role="alert">
+                    {guessError}
+                  </p>
+                )}
               </div>
               <button
                 type="submit"

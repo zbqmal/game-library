@@ -125,6 +125,7 @@ describe("TranslationEngine", () => {
         "upDownHigherHint",
         "upDownLowerHint",
         "upDownFirstGuess",
+        "upDownNumberRangeError",
         "upDownLongDescription",
         "rpsPageDescription",
         "rpsConsecutiveWinsLabel",

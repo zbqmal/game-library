@@ -54,9 +54,20 @@ export default function TreasureHuntPage() {
   const maxPlayers = gridSize === 3 ? 4 : 6;
   const isValidPlayerCount =
     playerCount >= 2 && playerCount <= 6 && playerCount <= maxPlayers;
+  // Names shown for the current player count. `playerNames` keeps every name
+  // typed so far, so changing the count or grid size in any order never leaves
+  // the list out of step with the count.
+  const visiblePlayerNames = isValidPlayerCount
+    ? Array.from(
+        { length: playerCount },
+        (_, i) =>
+          playerNames[i] ??
+          interpolate(texts.treasurePlayerPlaceholder, { number: i + 1 }),
+      )
+    : [];
   const isValidPlayerNames =
-    playerNames.length === playerCount &&
-    playerNames.every((name) => name.trim().length <= 20);
+    visiblePlayerNames.length === playerCount &&
+    visiblePlayerNames.every((name) => name.trim().length <= 20);
   const isFormValid = isValidPlayerCount && isValidPlayerNames;
 
   const handlePlayerCountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +76,6 @@ export default function TreasureHuntPage() {
     // Allow empty string for user to delete and retype
     if (value === "") {
       setPlayerCount(0);
-      setPlayerNames([]);
       return;
     }
 
@@ -77,31 +87,23 @@ export default function TreasureHuntPage() {
     setPlayerCount(parsedCount);
     // Force the input to display the normalized value without leading zeros
     e.currentTarget.value = String(parsedCount);
-
-    // Only adjust player names if count is valid (prevents creating too many DOM elements)
-    if (parsedCount >= 2 && parsedCount <= 6 && parsedCount <= maxPlayers) {
-      const newNames = Array(parsedCount)
-        .fill(null)
-        .map(
-          (_, i) =>
-            playerNames[i] ||
-            interpolate(texts.treasurePlayerPlaceholder, { number: i + 1 }),
-        );
-      setPlayerNames(newNames);
-    }
   };
 
   const handlePlayerNameChange = (index: number, name: string) => {
     // Enforce max length of 20 characters
     const truncatedName = name.slice(0, 20);
-    const newNames = [...playerNames];
+    const newNames = [...visiblePlayerNames];
+    // Keep names typed for players beyond the current count
+    for (let i = newNames.length; i < playerNames.length; i++) {
+      newNames[i] = playerNames[i];
+    }
     newNames[index] = truncatedName;
     setPlayerNames(newNames);
   };
 
   const handleStartGame = () => {
     // Assign default names to empty entries
-    const finalNames = playerNames.map((name, i) =>
+    const finalNames = visiblePlayerNames.map((name, i) =>
       name.trim() === ""
         ? interpolate(texts.treasurePlayerPlaceholder, { number: i + 1 })
         : name,
@@ -406,7 +408,7 @@ export default function TreasureHuntPage() {
                       {texts.treasurePlayerNamesLabel}
                     </label>
                     <div className="space-y-2">
-                      {playerNames.map((name, index) => (
+                      {visiblePlayerNames.map((name, index) => (
                         <div key={index}>
                           <input
                             type="text"
